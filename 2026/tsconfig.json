@@ -1,3 +1,6 @@
 {
-  "extends": "@tsconfig/node26/tsconfig.json"
+  "extends": "@tsconfig/node26/tsconfig.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true
+  }
 }

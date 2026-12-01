@@ -1,6 +1,6 @@
 import { argv } from "node:process";
-import fs from "node:fs";
 import path from "node:path";
+import { loadLines } from "../load.ts";
 
 const DAY = 1;
 
@@ -49,15 +49,6 @@ if (argv.length !== 4) {
 }
 const PART = argv[2];
 console.log(`Now running day ${DAY} part ${PART} for ${argv[3]}`);
-
-function loadFile(filePath: string): string {
-  const content = fs.readFileSync(filePath);
-  return content.toString();
-}
-
-function loadLines(filePath: string): string[] {
-  return loadFile(filePath).trim().split("\n");
-}
 
 const inputFile = path.resolve(`day_${DAY}`, argv[3]);
 

@@ -161,3 +161,6 @@ cython_debug/
 
 # AOC Examples And Inputs
 *.txt
+
+# Node
+node_modules

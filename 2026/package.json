@@ -1,0 +1,19 @@
+{
+  "name": "aoc2026",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "@tsconfig/node26": "^26.0.2",
+    "@types/node": "^26.6.11"
+  },
+  "dependencies": {
+    "typescript": "^7.0.2"
+  }
+}

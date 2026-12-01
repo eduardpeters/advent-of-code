@@ -14,13 +14,10 @@ function solveOne(lines: string[]) {
     }
   }
 
-  console.log(counts);
   const entries = Object.entries(counts);
   entries.sort((a, b) => {
     return b[1] - a[1];
   });
-
-  console.log(entries);
 
   console.log("Top 3", entries.slice(0, 3));
   console.log(
@@ -46,7 +43,6 @@ function loadLines(filePath: string): string[] {
 const inputFile = path.resolve(`day_${DAY}`, argv[3]);
 
 const lines = loadLines(inputFile);
-console.log(lines);
 if (PART === "one") {
   console.log("solving part one");
   solveOne(lines);

@@ -6,7 +6,7 @@ const DAY = 1;
 
 function solveOne(lines: string[]) {
   const counts: Record<string, number> = {};
-  for (const id in lines) {
+  for (const id of lines) {
     if (id in counts) {
       counts[id] += 1;
     } else {
@@ -15,6 +15,17 @@ function solveOne(lines: string[]) {
   }
 
   console.log(counts);
+  const entries = Object.entries(counts);
+  entries.sort((a, b) => {
+    return b[1] - a[1];
+  });
+
+  console.log(entries);
+
+  console.log("Top 3", entries.slice(0, 3));
+  console.log(
+    `Product of top 3: ${Number.parseInt(entries[0][0]) * Number.parseInt(entries[1][0]) * Number.parseInt(entries[2][0])}`,
+  );
 }
 
 if (argv.length !== 4) {

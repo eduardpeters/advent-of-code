@@ -1,6 +1,6 @@
 import { argv } from "node:process";
 import path from "node:path";
-import { loadLines, loadFile } from "../load.ts";
+import { loadFile } from "../load.ts";
 
 const DAY = 2;
 
@@ -12,7 +12,7 @@ const BLUE = 4;
 const VIOLET = 5;
 const BASE = 6;
 
-const SYMBOL_MAP = {
+const SYMBOL_MAP: Record<string, number> = {
   r: RED,
   o: ORANGE,
   y: YELLOW,
@@ -21,29 +21,97 @@ const SYMBOL_MAP = {
   v: VIOLET,
 } as const;
 
+const POSITION_MAP: Record<number, string> = {
+  0: "r",
+  1: "o",
+  2: "y",
+  3: "g",
+  4: "b",
+  5: "v",
+};
+
+function getDistance(from: number, to: number): number {
+  if (from < to) {
+    return to - from;
+  }
+  return BASE - from + to;
+}
+
+class Bag {
+  #total: number = 0;
+  #counts: Record<string, number> = {
+    r: 0,
+    o: 0,
+    y: 0,
+    g: 0,
+    b: 0,
+    v: 0,
+  };
+  constructor(instructions: string) {
+    for (let i = 0; i < instructions.length; i++) {
+      const symbol = instructions[i];
+      this.#counts[symbol] += 1;
+      this.#total += 1;
+    }
+    console.log("counts", this.#counts);
+  }
+
+  has(symbol: string): boolean {
+    return this.#counts && this.#counts[symbol] > 0;
+  }
+
+  take(symbol: string) {
+    if (!this.has(symbol)) {
+      throw new Error(`Bag has no '${symbol}' left`);
+    }
+    this.#counts[symbol] -= 1;
+    this.#total -= 1;
+  }
+
+  getTotal(): number {
+    return this.#total;
+  }
+}
+
 function solveOne(instructions: string) {
   console.log("received", instructions);
   let currentPosition: number = SYMBOL_MAP.r;
-  let distance = 0;
+  let distance: number = 0;
   for (let i = 0; i < instructions.length; i++) {
-    const nextSymbol: keyof typeof SYMBOL_MAP = instructions[
-      i
-    ] as keyof typeof SYMBOL_MAP;
+    const nextSymbol = instructions[i];
     const nextPosition = SYMBOL_MAP[nextSymbol];
     console.log(
       `moving from ${currentPosition} to next ${nextSymbol}: ${nextPosition}`,
     );
-    if (currentPosition < nextPosition) {
-      distance += nextPosition - currentPosition;
-    } else {
-      distance += BASE - currentPosition + nextPosition;
-    }
+    distance += getDistance(currentPosition, nextPosition);
     currentPosition = nextPosition;
     console.log(`reached ${nextPosition} with total distance ${distance}`);
   }
 }
 
-function solveTwo(instructions: string) {}
+function solveTwo(instructions: string) {
+  console.log("received", instructions);
+  const bag = new Bag(instructions);
+  let program: string = "r";
+  let currentPosition: number = SYMBOL_MAP.r;
+  let candidatePosition: number = currentPosition;
+  let distance: number = 0;
+  while (bag.getTotal() > 0) {
+    const candidateSymbol = POSITION_MAP[candidatePosition];
+    if (!bag.has(candidateSymbol)) {
+      candidatePosition =
+        candidatePosition === 0 ? BASE - 1 : candidatePosition - 1;
+      continue;
+    }
+    bag.take(candidateSymbol);
+    distance += getDistance(currentPosition, candidatePosition);
+    currentPosition = candidatePosition;
+    candidatePosition = currentPosition;
+    program += candidateSymbol;
+  }
+  console.log("rearranged", program);
+  console.log(`can reach total distance: ${distance}`);
+}
 
 if (argv.length !== 4) {
   throw new Error("Incorrect use. Specify 'one' | 'two' and the input");

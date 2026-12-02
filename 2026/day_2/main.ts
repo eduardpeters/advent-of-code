@@ -53,7 +53,6 @@ class Bag {
       this.#counts[symbol] += 1;
       this.#total += 1;
     }
-    console.log("counts", this.#counts);
   }
 
   has(symbol: string): boolean {
@@ -66,6 +65,16 @@ class Bag {
     }
     this.#counts[symbol] -= 1;
     this.#total -= 1;
+  }
+
+  takeAll(symbol: string): number {
+    if (!this.has(symbol)) {
+      throw new Error(`Bag has no '${symbol}' left`);
+    }
+    const all = this.#counts[symbol];
+    this.#counts[symbol] = 0;
+    this.#total -= all;
+    return all;
   }
 
   getTotal(): number {
@@ -92,7 +101,6 @@ function solveOne(instructions: string) {
 function solveTwo(instructions: string) {
   console.log("received", instructions);
   const bag = new Bag(instructions);
-  let program: string = "r";
   let currentPosition: number = SYMBOL_MAP.r;
   let candidatePosition: number = currentPosition;
   let distance: number = 0;
@@ -103,13 +111,14 @@ function solveTwo(instructions: string) {
         candidatePosition === 0 ? BASE - 1 : candidatePosition - 1;
       continue;
     }
-    bag.take(candidateSymbol);
-    distance += getDistance(currentPosition, candidatePosition);
-    currentPosition = candidatePosition;
-    candidatePosition = currentPosition;
-    program += candidateSymbol;
+    if (currentPosition !== candidatePosition) {
+      distance += getDistance(currentPosition, candidatePosition);
+      currentPosition = candidatePosition;
+      bag.take(candidateSymbol);
+    }
+    const count = bag.takeAll(candidateSymbol);
+    distance += count * getDistance(currentPosition, candidatePosition);
   }
-  console.log("rearranged", program);
   console.log(`can reach total distance: ${distance}`);
 }
 

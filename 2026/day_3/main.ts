@@ -51,17 +51,77 @@ function makesSquare(
   );
 }
 
+function makesRotatedSquare(
+  grid: string[],
+  cornerA: Position,
+  cornerB: Position,
+): boolean {
+  // Displacement is always One then Two clockwise
+  const displacementOne = cornerB.column - cornerA.column;
+  const displacementTwo = cornerB.row - cornerA.row;
+
+  const { minColumn, maxRow } = getGridBounds(grid);
+
+  const candidateCornerC: Position = {
+    row: cornerB.row + displacementOne,
+    column: cornerB.column - displacementTwo,
+  };
+  if (candidateCornerC.row > maxRow || candidateCornerC.column < minColumn) {
+    return false;
+  }
+
+  const candidateCornerD: Position = {
+    row: cornerA.row + displacementOne,
+    column: cornerA.column - displacementTwo,
+  };
+  if (candidateCornerD.row > maxRow || candidateCornerD.column < minColumn) {
+    return false;
+  }
+
+  return (
+    isTree(grid[candidateCornerC.row][candidateCornerC.column]) &&
+    isTree(grid[candidateCornerD.row][candidateCornerD.column])
+  );
+}
+
 function countSquares(
   grid: string[],
   pivot: { row: number; column: number },
+  countRotated: boolean = false,
 ): number {
   let squares: number = 0;
-  const { maxColumn } = getGridBounds(grid);
-  for (let corner = pivot.column + 1; corner <= maxColumn; corner++) {
-    const content = grid[pivot.row][corner];
-    if (!isTree(content)) continue;
-    if (makesSquare(grid, pivot, { row: pivot.row, column: corner })) {
+  const { maxColumn, maxRow } = getGridBounds(grid);
+  for (
+    let candidateColumn = pivot.column + 1;
+    candidateColumn <= maxColumn;
+    candidateColumn++
+  ) {
+    const content = grid[pivot.row][candidateColumn];
+    if (
+      isTree(content) &&
+      makesSquare(grid, pivot, { row: pivot.row, column: candidateColumn })
+    ) {
       squares += 1;
+    }
+    // Nothing else to do if not looking for rotated
+    if (!countRotated) continue;
+
+    // Look for trees along the row toform diagonals
+    for (
+      let candidateRow = pivot.row + 1;
+      candidateRow <= maxRow;
+      candidateRow++
+    ) {
+      const content = grid[candidateRow][candidateColumn];
+      if (
+        isTree(content) &&
+        makesRotatedSquare(grid, pivot, {
+          row: candidateRow,
+          column: candidateColumn,
+        })
+      ) {
+        squares += 1;
+      }
     }
   }
 
@@ -85,7 +145,22 @@ function solveOne(grid: string[]) {
   console.log(`Found ${squares} squares`);
 }
 
-function solveTwo(grid: string[]) {}
+function solveTwo(grid: string[]) {
+  // Dimensions
+  const { minRow, minColumn, maxRow, maxColumn } = getGridBounds(grid);
+
+  let squares: number = 0;
+  for (let row = minRow; row <= maxRow; row++) {
+    for (let column = minColumn; column <= maxColumn; column++) {
+      const content = grid[row][column];
+      if (isTree(content)) {
+        squares += countSquares(grid, { row, column }, true);
+      }
+    }
+  }
+
+  console.log(`Found ${squares} squares`);
+}
 
 if (argv.length !== 4) {
   throw new Error("Incorrect use. Specify 'one' | 'two' and the input");
